@@ -1,0 +1,63 @@
+# Uso local apenas, para testar antes de publicar na Azure.
+# Sobe um PostgreSQL com os dois bancos (fivesyncapp e fivesyncadmin) e o app.
+# D-13: segredos NÃO ficam mais fixos neste arquivo — copie ".env.example" para
+# ".env" nesta mesma pasta (o docker compose lê automaticamente) e preencha os
+# valores (openssl rand -base64 32 para as chaves). As portas agora só escutam
+# em 127.0.0.1 (antes: 0.0.0.0, exposto em qualquer rede, inclusive Wi-Fi
+# pública, e com senha fraca fixa no arquivo).
+# Rodar com: docker compose up --build
+version: "3.9"
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_OWNER_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?defina DB_OWNER_PASSWORD no .env}
+    volumes:
+      - ./db/init-local.sql:/docker-entrypoint-initdb.d/init-local.sql:ro
+      - fivesync_db_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_OWNER_USER:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      NODE_ENV: development
+      PGSSLMODE: disable
+      # Credencial DONA: usada só no bootstrap (cria roles, tabelas e grants)
+      DB_OWNER_USER: ${DB_OWNER_USER:-postgres}
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?defina DB_OWNER_PASSWORD no .env}
+      # Em runtime o app usa roles de privilégio mínimo (criados pelo bootstrap)
+      APP_DB_HOST: db
+      APP_DB_PORT: 5432
+      APP_DB_NAME: fivesyncapp
+      APP_DB_USER: fs_app
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?defina APP_DB_PASSWORD no .env}
+      ADMIN_DB_HOST: db
+      ADMIN_DB_PORT: 5432
+      ADMIN_DB_NAME: fivesyncadmin
+      ADMIN_DB_USER: fs_audit
+      ADMIN_DB_PASSWORD: ${ADMIN_DB_PASSWORD:?defina ADMIN_DB_PASSWORD no .env}
+      # Chaves de criptografia de campo — geradas por você, nunca commitadas (ver .env.local.example)
+      DATA_ENC_KEYS: ${DATA_ENC_KEYS:?defina DATA_ENC_KEYS no .env (v1:<32 bytes base64>)}
+      DATA_HMAC_KEY: ${DATA_HMAC_KEY:?defina DATA_HMAC_KEY no .env (32+ bytes base64)}
+      SESSION_SECRET: ${SESSION_SECRET:?defina SESSION_SECRET no .env}
+      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:?defina ADMIN_SESSION_SECRET no .env}
+      ADMIN_SEED_USERNAME: ${ADMIN_SEED_USERNAME:-admin}
+      ADMIN_SEED_PASSWORD: ${ADMIN_SEED_PASSWORD:?defina ADMIN_SEED_PASSWORD no .env}
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  fivesync_db_data:

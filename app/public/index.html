@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FiveSync — um marketplace de compras simuladas.">
+  <title>FiveSync | Marketplace</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <div class="announcement">FiveSync • Ofertas especiais todos os dias — compras 100% simuladas</div>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="FiveSync página inicial"><span class="brand-mark">5</span><span>Five<span>Sync</span></span></a>
+    <form id="searchForm" class="search-bar" role="search">
+      <input id="searchInput" type="search" placeholder="Buscar produtos, marcas e muito mais..." aria-label="Buscar produtos">
+      <button aria-label="Pesquisar" type="submit">⌕</button>
+    </form>
+    <nav class="header-actions">
+      <button class="text-action" id="accountButton">♙ <span id="accountLabel">Entrar</span></button>
+      <button class="cart-action" id="cartButton" aria-label="Abrir carrinho">🛒 <span>Carrinho</span><b id="cartCount">0</b></button>
+    </nav>
+  </header>
+  <nav class="category-nav" aria-label="Categorias">
+    <button data-category="Todos" class="category-link active">Todos</button>
+    <button data-category="Eletrônicos" class="category-link">Eletrônicos</button>
+    <button data-category="Casa" class="category-link">Casa</button>
+    <button data-category="Moda" class="category-link">Moda</button>
+    <button data-category="Beleza" class="category-link">Beleza</button>
+    <button data-category="Games" class="category-link">Games</button>
+    <span class="nav-spacer"></span><span class="shipping-note">✓ Compra segura de demonstração</span>
+  </nav>
+  <nav class="page-nav" aria-label="Páginas">
+    <button data-page="loja" class="page-link active">Loja</button>
+    <button data-page="pedidos" class="page-link">Meus pedidos</button>
+    <button data-page="pagamentos" class="page-link">Formas de pagamento</button>
+  </nav>
+
+  <main>
+    <div id="pageLoja">
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">SEU PRÓXIMO ACHADO ESTÁ AQUI</span>
+        <h1>Boas escolhas.<br><span>Grandes descobertas.</span></h1>
+        <p>Encontre tecnologia, estilo e praticidade em um só lugar.</p>
+        <button class="primary-button" id="exploreButton">Explorar produtos <span>→</span></button>
+        <div class="hero-trust"><span>✓</span> Catálogo aberto <span>•</span> Pagamentos simulados</div>
+      </div>
+      <div class="hero-art" aria-label="Ilustração de compras">
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+        <div class="art-card card-back">🎧</div><div class="art-card card-front">⌚</div>
+        <div class="art-bubble bubble-top">✦ Ofertas</div><div class="art-bubble bubble-bottom">♡ Favoritos</div>
+        <div class="art-glow"></div>
+      </div>
+    </section>
+
+    <section class="benefits">
+      <div><span class="benefit-icon">🚚</span><div><b>Entrega simulada</b><small>Acompanhe seu pedido fictício</small></div></div>
+      <div><span class="benefit-icon">🔒</span><div><b>Experiência protegida</b><small>Fluxo de login demonstrativo</small></div></div>
+      <div><span class="benefit-icon">💳</span><div><b>Várias formas de pagamento</b><small>PIX, cartões e boleto fictícios</small></div></div>
+    </section>
+
+    <section class="catalog-section" id="catalog">
+      <div class="section-heading">
+        <div><span class="eyebrow blue">SELEÇÃO FIVESYNC</span><h2>Produtos em destaque</h2><p>Toque ou passe o mouse em um produto para saber mais.</p></div>
+        <label class="sort-label">Ordenar por
+          <select id="sortSelect"><option value="featured">Destaques</option><option value="low">Menor preço</option><option value="high">Maior preço</option></select>
+        </label>
+      </div>
+      <div id="productGrid" class="product-grid" aria-live="polite"></div>
+      <div id="emptyState" class="empty-state hidden">Nenhum produto encontrado. Tente outra busca.</div>
+    </section>
+    <section class="newsletter"><div><span class="eyebrow">NOVIDADES NA SUA CAIXA DE ENTRADA</span><h2>Fique por dentro das novidades.</h2><p>Esta inscrição é apenas demonstrativa.</p></div><form id="newsletterForm"><input type="email" required placeholder="Seu melhor e-mail" aria-label="Seu e-mail"><button class="primary-button">Quero receber</button></form></section>
+    </div>
+
+    <section id="pagePedidos" class="orders-page hidden">
+      <div class="section-heading">
+        <div><span class="eyebrow blue">HISTÓRICO</span><h2>Meus pedidos</h2><p>Todos os pedidos simulados feitos com a sua conta.</p></div>
+      </div>
+      <div id="ordersList"></div>
+    </section>
+
+    <section id="pagePagamentos" class="orders-page hidden">
+      <div class="section-heading">
+        <div><span class="eyebrow blue">RESUMO</span><h2>Formas de pagamento</h2><p>Quantidade de pedidos e total gasto por forma de pagamento.</p></div>
+      </div>
+      <div id="paymentsSummary"></div>
+    </section>
+  </main>
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">5</span><span>Five<span>Sync</span></span></a><p>Marketplace demonstrativo. Nenhuma compra ou cobrança real é realizada.</p><span>© 2026 FiveSync</span></footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="productDialog" class="modal product-modal">
+    <button class="modal-close" data-close aria-label="Fechar">×</button><div id="productDetail"></div>
+  </dialog>
+  <dialog id="authDialog" class="modal auth-modal">
+    <button class="modal-close" data-close aria-label="Fechar">×</button>
+    <div class="auth-brand"><span class="brand-mark">5</span><b>FiveSync</b></div>
+    <div class="auth-progress"><span id="progressOne" class="progress-dot current"></span><span id="progressTwo" class="progress-dot"></span></div>
+    <div id="authContent"></div>
+  </dialog>
+  <dialog id="cartDialog" class="modal cart-modal">
+    <button class="modal-close" data-close aria-label="Fechar">×</button>
+    <div id="cartContent"></div>
+  </dialog>
+  <dialog id="checkoutDialog" class="modal checkout-modal">
+    <button class="modal-close" data-close aria-label="Fechar">×</button>
+    <div id="checkoutContent"></div>
+  </dialog>
+</body>
+</html>

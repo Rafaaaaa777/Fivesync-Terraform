@@ -1,0 +1,48 @@
+FiveSync — exportação dos bancos de dados
+==========================================
+
+Esta pasta recebe a exportação dos dois bancos PostgreSQL do FiveSync,
+gerada pelo jump host quando você muda db_export_trigger e roda
+terraform apply.
+
+Arquivos gerados
+----------------
+  fivesyncapp.sql          banco da loja (estrutura + dados)
+  fivesyncadmin.sql        banco de administração (estrutura + dados)
+  fivesync_completo.sql    os dois bancos num arquivo só (cria os bancos)
+  resumo.txt               quantidade de linhas por tabela
+  relatorio-seguranca.txt  roles, permissões, TLS e checagem da criptografia
+  SHA256SUMS.txt           hashes para conferir se nada foi alterado
+
+O que NÃO vai na exportação
+---------------------------
+  - hashes de senha (password_hash vira 'REDACTED-D06')
+  - sessões ativas (user_sessions, admin_sessions) e contadores de
+    bloqueio de login (login_lockouts): só a estrutura, sem dados
+  - roles, permissões e a extensão pgaudit, que só existem no Azure
+
+Nome, e-mail, IP e detalhes de log continuam cifrados (colunas *_enc,
+AES-256-GCM). A chave fica no Azure Key Vault e NÃO está aqui: quem receber
+estes arquivos não consegue ler esses campos.
+
+Como abrir
+----------
+  psql:     psql -U postgres -f fivesync_completo.sql
+  DBeaver:  crie o banco > botão direito > SQL Editor > Carregar script SQL
+            > Executar script (Alt+X)
+  pgAdmin:  crie o banco > Query Tool > abrir arquivo > Executar (F5)
+  Docker:   docker run -d --name fivesync-db -e POSTGRES_PASSWORD=troque \
+              -p 5433:5432 \
+              -v "$PWD/fivesync_completo.sql:/docker-entrypoint-initdb.d/fivesync.sql:ro" \
+              postgres:16
+
+Conferir a integridade
+----------------------
+  Linux/Mac:   sha256sum -c SHA256SUMS.txt
+  PowerShell:  Get-FileHash *.sql -Algorithm SHA256
+
+Cuidados
+--------
+  - Esta pasta está no .gitignore: não suba os arquivos para o GitHub.
+  - Mesmo sem hashes, os arquivos contêm dados de teste de pessoas
+    (pedidos, logs). Entregue só para quem precisa e apague depois.
