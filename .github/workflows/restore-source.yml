@@ -1,0 +1,65 @@
+name: Restore FiveSync application source
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "source-archive/READY"
+
+permissions:
+  contents: write
+
+jobs:
+  restore-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Rebuild and extract application source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f source-archive/part-00.b64
+          test -f source-archive/part-01.b64
+          test -f source-archive/part-02.b64
+          test -f source-archive/part-03.b64
+          test -f source-archive/part-04.b64
+          test -f source-archive/part-05.b64
+
+          cat source-archive/part-*.b64 | base64 --decode > /tmp/fivesync-app-scripts.tar.xz
+          tar -tJf /tmp/fivesync-app-scripts.tar.xz > /tmp/fivesync-source-files.txt
+
+          # Fail closed if a credential, Terraform state or private key is present.
+          if grep -E '(^|/)(\.env|terraform\.tfvars|[^/]+\.pem|[^/]+\.key|terraform\.tfstate([.]|$))$' /tmp/fivesync-source-files.txt; then
+            echo "Potential sensitive file detected in source archive."
+            exit 1
+          fi
+
+          tar -xJf /tmp/fivesync-app-scripts.tar.xz -C .
+          test -f app/server.js
+          test -f app/Dockerfile
+          test -f app/db-bootstrap.js
+          test -f app/field-crypto.js
+          test -f app/security-utils.js
+          test -f scripts/jumpbox/fivesync-db.sh
+          test -f scripts/verify-db-security.sql
+          rm -rf source-archive
+
+      - name: Commit restored source directories
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app scripts
+          if git diff --cached --quiet; then
+            echo "No source changes to commit."
+            exit 0
+          fi
+          git commit -m "feat: adiciona aplicação FiveSync e scripts de suporte"
+          git push origin HEAD:main
