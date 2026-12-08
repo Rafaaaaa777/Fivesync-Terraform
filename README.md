@@ -4,8 +4,7 @@ Sobe o marketplace FiveSync na Azure: **App Service (container Docker)** + **doi
 
 
 
-> **Importante antes de executar o Terraform:** esta publicação contém os arquivos de infraestrutura `.tf`, o exemplo de variáveis, o `.gitignore` e esta documentação. Os diretórios `app/` e `scripts/` ainda precisam ser copiados da distribuição original `fivesync-terraform.zip` para a raiz do repositório. O `registry.tf` usa `app/` como contexto do build Docker e o `jumpbox.tf` referencia arquivos em `scripts/`; sem esses diretórios, o `terraform plan/apply` não estará pronto para execução. Extraia o ZIP original na raiz antes de continuar.
-
+> **Código completo:** a aplicação Node.js/Express, o frontend, o Dockerfile e os scripts operacionais estão nos diretórios `app/` e `scripts/` da raiz. O build do ACR e os provisionadores do jump host utilizam esses caminhos diretamente.
 ## Arquitetura
 
 ```
