@@ -1,0 +1,4 @@
+# Copie para terraform.tfvars (já está no .gitignore) e preencha.
+subscription_id = "00000000-0000-0000-0000-000000000000"
+# location      = "brazilsouth"
+# Usuário e senha do painel /admin são sorteados automaticamente a cada apply — não há variável para eles.
