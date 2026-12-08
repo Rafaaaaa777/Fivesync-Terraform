@@ -1,0 +1,16 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+*.auto.tfvars
+crash.log
+app/function_app.zip
+app/.env
+jumpbox_key.pem
+
+# arquivos gerados pelo jump host / exportacao (contem dados ou chaves)
+jumpbox_known_hosts
+*.pem
+exports/
+.terraform.lock.hcl.bak
+.env
