@@ -1,5 +1,5 @@
 resource "azurerm_log_analytics_workspace" "main" {
-  name                = "log-\${local.name}"
+  name                = "log-${local.name}"
   location            = azurerm_resource_group.main.location
   resource_group_name = azurerm_resource_group.main.name
   sku                 = "PerGB2018"
@@ -10,7 +10,7 @@ resource "azurerm_log_analytics_workspace" "main" {
 }
 
 resource "azurerm_service_plan" "main" {
-  name                = "asp-\${local.name}"
+  name                = "asp-${local.name}"
   location            = azurerm_resource_group.main.location
   resource_group_name = azurerm_resource_group.main.name
   os_type             = "Linux"
@@ -19,7 +19,7 @@ resource "azurerm_service_plan" "main" {
 }
 
 resource "azurerm_linux_web_app" "main" {
-  name                = "app-\${local.name}-\${local.suffix}"
+  name                = "app-${local.name}-${local.suffix}"
   location            = azurerm_resource_group.main.location
   resource_group_name = azurerm_resource_group.main.name
   service_plan_id     = azurerm_service_plan.main.id
@@ -46,12 +46,12 @@ resource "azurerm_linux_web_app" "main" {
     health_check_path                 = "/healthz"
     health_check_eviction_time_in_min = 5
 
-    container_registry_use_managed_identity        = true
+    container_registry_use_managed_identity       = true
     container_registry_managed_identity_client_id = azurerm_user_assigned_identity.app.client_id
 
     application_stack {
-      docker_registry_url = "https://\${azurerm_container_registry.main.login_server}"
-      docker_image_name   = "\${local.name}:\${local.image_tag}"
+      docker_registry_url = "https://${azurerm_container_registry.main.login_server}"
+      docker_image_name   = "${local.name}:${local.image_tag}"
     }
   }
 
@@ -64,8 +64,8 @@ resource "azurerm_linux_web_app" "main" {
     DB_SSL_VERIFY                       = var.db_ssl_verify # ca = valida o certificado do banco
 
     # Criptografia de campo (nome/e-mail/IP/detalhes de log). Sem estas chaves o app não sobe.
-    DATA_ENC_KEYS = "@Microsoft.KeyVault(SecretUri=\${azurerm_key_vault_secret.data_enc_keys.versionless_id})"
-    DATA_HMAC_KEY = "@Microsoft.KeyVault(SecretUri=\${azurerm_key_vault_secret.data_hmac_key.versionless_id})"
+    DATA_ENC_KEYS = "@Microsoft.KeyVault(SecretUri=${azurerm_key_vault_secret.data_enc_keys.versionless_id})"
+    DATA_HMAC_KEY = "@Microsoft.KeyVault(SecretUri=${azurerm_key_vault_secret.data_hmac_key.versionless_id})"
 
     # Banco da aplicação
     APP_DB_HOST = azurerm_postgresql_flexible_server.main.fqdn
@@ -74,18 +74,18 @@ resource "azurerm_linux_web_app" "main" {
     # Em runtime o app usa roles de privilégio mínimo (fs_app / fs_audit), NÃO o administrador
     # do servidor. O administrador (db-password) só aparece em DB_OWNER_* mais abaixo.
     APP_DB_USER     = local.db_app_role
-    APP_DB_PASSWORD = "@Microsoft.KeyVault(SecretUri=\${azurerm_key_vault_secret.db_app_password.versionless_id})"
+    APP_DB_PASSWORD = "@Microsoft.KeyVault(SecretUri=${azurerm_key_vault_secret.db_app_password.versionless_id})"
 
     # Banco de administração (logs + contas de admin)
     ADMIN_DB_HOST     = azurerm_postgresql_flexible_server.main.fqdn
     ADMIN_DB_PORT     = "5432"
     ADMIN_DB_NAME     = azurerm_postgresql_flexible_server_database.admin.name
     ADMIN_DB_USER     = local.db_audit_role
-    ADMIN_DB_PASSWORD = "@Microsoft.KeyVault(SecretUri=\${azurerm_key_vault_secret.db_audit_password.versionless_id})"
+    ADMIN_DB_PASSWORD = "@Microsoft.KeyVault(SecretUri=${azurerm_key_vault_secret.db_audit_password.versionless_id})"
 
     # Sessões
-    SESSION_SECRET       = "@Microsoft.KeyVault(SecretUri=\${azurerm_key_vault_secret.session_secret.versionless_id})"
-    ADMIN_SESSION_SECRET = "@Microsoft.KeyVault(SecretUri=\${azurerm_key_vault_secret.admin_session_secret.versionless_id})"
+    SESSION_SECRET       = "@Microsoft.KeyVault(SecretUri=${azurerm_key_vault_secret.session_secret.versionless_id})"
+    ADMIN_SESSION_SECRET = "@Microsoft.KeyVault(SecretUri=${azurerm_key_vault_secret.admin_session_secret.versionless_id})"
 
     # Conta do painel administrativo — usuário e senha são sorteados de novo
     # a cada "terraform apply" (ver security.tf). Usamos o ID "versionless"
@@ -95,8 +95,8 @@ resource "azurerm_linux_web_app" "main" {
     # do App Service a cada apply, para ele reler o valor novo do Key Vault
     # imediatamente. No boot, o servidor apaga a conta de admin antiga e cria
     # só esta; a senha em texto puro só existe aqui (via Key Vault).
-    ADMIN_SEED_USERNAME = "@Microsoft.KeyVault(SecretUri=\${azurerm_key_vault_secret.admin_seed_username.versionless_id})"
-    ADMIN_SEED_PASSWORD = "@Microsoft.KeyVault(SecretUri=\${azurerm_key_vault_secret.admin_seed_password.versionless_id})"
+    ADMIN_SEED_USERNAME = "@Microsoft.KeyVault(SecretUri=${azurerm_key_vault_secret.admin_seed_username.versionless_id})"
+    ADMIN_SEED_PASSWORD = "@Microsoft.KeyVault(SecretUri=${azurerm_key_vault_secret.admin_seed_password.versionless_id})"
 
     # Muda a cada apply -> mudança de configuração -> o App Service RELÊ os segredos do Key Vault
     # na hora (sem isso ficaria até 24 h com os valores antigos em cache). Não é segredo.
@@ -107,7 +107,7 @@ resource "azurerm_linux_web_app" "main" {
     # Com db_bootstrap_in_app = false ela NÃO é entregue ao App Service (veja hardening.tf e o README).
     var.db_bootstrap_in_app ? {
       DB_OWNER_USER     = var.db_admin_login
-      DB_OWNER_PASSWORD = "@Microsoft.KeyVault(SecretUri=\${azurerm_key_vault_secret.db_password.versionless_id})"
+      DB_OWNER_PASSWORD = "@Microsoft.KeyVault(SecretUri=${azurerm_key_vault_secret.db_password.versionless_id})"
     } : {}
   )
 
@@ -144,7 +144,7 @@ resource "null_resource" "restart_for_admin_rotation" {
   }
 
   provisioner "local-exec" {
-    command = "az webapp restart --name \${azurerm_linux_web_app.main.name} --resource-group \${azurerm_resource_group.main.name}"
+    command = "az webapp restart --name ${azurerm_linux_web_app.main.name} --resource-group ${azurerm_resource_group.main.name}"
   }
 
   depends_on = [
